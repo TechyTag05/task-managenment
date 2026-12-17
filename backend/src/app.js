@@ -10,7 +10,7 @@ const app = express();
 
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://task-managenment-6pji.vercel.app/",
+  "https://task-managenment-6pji.vercel.app",
 ];
 
 // CORS configuration
