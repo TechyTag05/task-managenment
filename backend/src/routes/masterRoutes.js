@@ -5,7 +5,7 @@ import {
   createMaster,
   updateMaster,
   deleteMaster,
-} from "../controller/masterController.js   ";
+} from "../controller/masterController.js";
 
 const router = express.Router();
 
