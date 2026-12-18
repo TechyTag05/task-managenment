@@ -50,19 +50,11 @@ export const addTask = async (req, res) => {
       !description?.trim() ||
       !deadline ||
       !priorityId ||
-      !statusId ||
       !userId
     ) {
       return res.status(400).json({
         success: false,
-        message: "All task fields are required",
-      });
-    }
-
-    if (!userId) {
-      return res.status(401).json({
-        success: false,
-        message: "User authentication required",
+        message: "All required task fields must be provided",
       });
     }
 
@@ -72,7 +64,7 @@ export const addTask = async (req, res) => {
       description: description.trim(),
       deadline,
       priorityId,
-      statusId,
+      statusId: statusId ? Number(statusId) : null,
       createdBy: userId,
     });
 

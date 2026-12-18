@@ -81,7 +81,7 @@ export const createTask = async (data) => {
     description,
     deadline,
     priorityId,
-    statusId,
+    statusId = null,
     createdBy,
   } = data;
 

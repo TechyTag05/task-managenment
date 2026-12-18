@@ -660,15 +660,10 @@ const Tasks = () => {
         {/* Status */}
         <div>
           <label className="mb-1.5 block text-sm font-medium text-gray-700">
-            Status <span className="text-red-500">*</span>
+            Status
           </label>
 
-          <select
-            {...formRegister("statusId", {
-              required: "Please select status.",
-            })}
-            className={selectClass}
-          >
+          <select {...formRegister("statusId")} className={selectClass}>
             <option value="">Select status</option>
 
             {statuses.map((status) => (
