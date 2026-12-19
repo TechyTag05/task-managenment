@@ -105,9 +105,9 @@ const Tasks = () => {
 
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [filterPriority, setFilterPriority] = useState("");
+  const [filterSite, setFilterSite] = useState("");
+  const [filterEmployee, setFilterEmployee] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
-  const [filterEmail, setFilterEmail] = useState("");
 
   // ADD TASK FORM
   const {
@@ -156,13 +156,12 @@ const Tasks = () => {
       message: "",
     },
   });
-
   const resetFilters = () => {
     setSearch("");
     setDebouncedSearch("");
-    setFilterPriority("");
+    setFilterSite("");
+    setFilterEmployee("");
     setFilterStatus("");
-    setFilterEmail("");
   };
 
   // Load master dropdowns
@@ -172,7 +171,7 @@ const Tasks = () => {
 
       setSites(result.sites);
       // setEmployees(result.employees);
-      setPriorities(result.priorities);
+      // setPriorities(result.priorities);
       setStatuses(result.statuses);
     } catch (error) {
       console.error("Dropdown loading error:", error);
@@ -180,15 +179,18 @@ const Tasks = () => {
   }, []);
 
   // Load tasks
+
   const loadTasks = useCallback(async () => {
     try {
       setLoading(true);
 
       const params = {
         search: debouncedSearch,
-        priorityId: filterPriority,
+        siteCustomerId: filterSite,
+        employeeId: filterEmployee,
         statusId: filterStatus,
-        email: filterEmail.trim(),
+        userId: user?.id,
+        role: user?.role,
       };
 
       const response = await getTasksAPI(params);
@@ -209,7 +211,7 @@ const Tasks = () => {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, filterPriority, filterStatus, filterEmail]);
+  }, [debouncedSearch, filterSite, filterEmployee, filterStatus]);
 
   const fetchUsers = useCallback(async () => {
     const res = await getAPI(`${apiUrls.users}`);
@@ -704,17 +706,32 @@ const Tasks = () => {
             />
           </div>
 
-          {/* PRIORITY */}
+          {/* SITE / CUSTOMER */}
           <select
-            value={filterPriority}
-            onChange={(e) => setFilterPriority(e.target.value)}
+            value={filterSite}
+            onChange={(e) => setFilterSite(e.target.value)}
             className={selectClass}
           >
-            <option value="">All Priorities</option>
+            <option value="">All Sites / Customers</option>
 
-            {priorities.map((priority) => (
-              <option key={priority.id} value={priority.id}>
-                {priority.name}
+            {sites.map((site) => (
+              <option key={site.id} value={site.id}>
+                {site.name}
+              </option>
+            ))}
+          </select>
+
+          {/* EMPLOYEE */}
+          <select
+            value={filterEmployee}
+            onChange={(e) => setFilterEmployee(e.target.value)}
+            className={selectClass}
+          >
+            <option value="">All Employees</option>
+
+            {employees.map((employee) => (
+              <option key={employee.id} value={employee.id}>
+                {employee.name}
               </option>
             ))}
           </select>
@@ -733,15 +750,6 @@ const Tasks = () => {
               </option>
             ))}
           </select>
-
-          {/* EMPLOYEE EMAIL */}
-          <input
-            type="email"
-            value={filterEmail}
-            onChange={(e) => setFilterEmail(e.target.value)}
-            placeholder="Employee email ID"
-            className={inputClass}
-          />
         </div>
 
         <div className="mt-3 flex justify-end">
@@ -755,6 +763,7 @@ const Tasks = () => {
           </button>
         </div>
       </div>
+
       {/* HEADER */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">

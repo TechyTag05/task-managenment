@@ -13,6 +13,7 @@ import {
 
 import { apiUrls } from "../../Constants/apiURL";
 import { getAPI } from "../../Constants/apiServices";
+import { useAuth } from "../../context/AuthContext";
 
 const statsConfig = [
   {
@@ -118,7 +119,7 @@ const getActivityTitle = (activity) => {
 
 const Dashboard = () => {
   const navigate = useNavigate();
-
+  const { user } = useAuth();
   const [dashboardData, setDashboardData] = useState({
     statistics: {
       totalTasks: 0,
@@ -139,7 +140,7 @@ const Dashboard = () => {
       setLoading(true);
       setError(false);
 
-      const response = await getAPI(apiUrls.dashboard);
+      const response = await getAPI(`${apiUrls.dashboard}/${user.id}`);
 
       if (response?.success) {
         setDashboardData({

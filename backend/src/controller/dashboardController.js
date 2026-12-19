@@ -2,12 +2,13 @@ import * as dashboardService from "../services/dashboardService.js";
 
 export const getDashboard = async (req, res) => {
   try {
-    const dashboard = await dashboardService.getDashboardData();
+    const { id } = req.params;
+
+    const dashboardData = await dashboardService.getDashboardData(id);
 
     return res.status(200).json({
       success: true,
-      message: "Dashboard data fetched successfully",
-      data: dashboard,
+      data: dashboardData,
     });
   } catch (error) {
     console.error("Dashboard error:", error);

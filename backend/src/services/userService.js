@@ -14,6 +14,7 @@ export const addUser = async (userData) => {
       first_name,
       last_name,
       email,
+      employee_code,
       mobile_number,
       role,
       password
@@ -25,6 +26,7 @@ export const addUser = async (userData) => {
     first_name,
     last_name,
     email,
+    employee_code,
     mobile_number,
     role,
     password,
@@ -35,8 +37,15 @@ export const addUser = async (userData) => {
 
 // EDIT USER
 export const updateUser = async (id, userData) => {
-  const { first_name, last_name, email, mobile_number, role, password } =
-    userData;
+  const {
+    first_name,
+    last_name,
+    email,
+    employee_code,
+    mobile_number,
+    role,
+    password,
+  } = userData;
 
   // const password_ = await bcrypt.hash(password, 10);
 
@@ -46,6 +55,7 @@ export const updateUser = async (id, userData) => {
       first_name = ?,
       last_name = ?,
       email = ?,
+      employee_code = ?,
       mobile_number = ?,
       role = ?,
       password = ?
@@ -56,6 +66,7 @@ export const updateUser = async (id, userData) => {
     first_name,
     last_name,
     email,
+    employee_code,
     mobile_number,
     role,
     password,
@@ -72,8 +83,10 @@ export const getAllUsersService = async () => {
       first_name,
       last_name,
       email,
+      employee_code,
       mobile_number,
-      role
+      role,
+      password
    FROM users
    WHERE is_active = 1
    ORDER BY id DESC`,

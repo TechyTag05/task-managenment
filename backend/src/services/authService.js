@@ -1,24 +1,25 @@
 import db from "../config/database.js";
 
-export const loginService = async (email, password) => {
+export const loginService = async (employee_code, password) => {
   const [users] = await db.execute(
     `SELECT
       id,
       email,
+      employee_code,
       password,
       role,
       first_name,
       last_name,
       mobile_number
     FROM users
-    WHERE BINARY email = BINARY ?
+    WHERE BINARY employee_code = BINARY ?
       AND BINARY password = BINARY ?
     LIMIT 1`,
-    [email, password],
+    [employee_code, password],
   );
 
   if (users.length === 0) {
-    throw new Error("Invalid email or password");
+    throw new Error("Invalid employee code or password");
   }
 
   const { password: _, ...userData } = users[0];

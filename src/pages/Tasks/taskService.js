@@ -9,18 +9,18 @@ import {
 
 // GET dropdown masters
 export const getTaskDropdowns = async () => {
-  const [sites, priorities, statuses, employees] = await Promise.all([
+  const [sites, statuses] = await Promise.all([
     getAPI(`${apiUrls.masters}?type=SITE_CUSTOMER`),
-    getAPI(`${apiUrls.masters}?type=PRIORITY`),
+    // getAPI(`${apiUrls.masters}?type=PRIORITY`),
     getAPI(`${apiUrls.masters}?type=STATUS`),
     // getAPI(apiUrls.employees),
   ]);
 
   return {
     sites: sites?.data || [],
-    priorities: priorities?.data || [],
+    // priorities: priorities?.data || [],
     statuses: statuses?.data || [],
-    employees: employees?.data || [],
+    // employees: employees?.data || [],
   };
 };
 

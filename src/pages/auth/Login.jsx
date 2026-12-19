@@ -26,7 +26,7 @@ const Login = () => {
   const onSubmit = async (data) => {
     try {
       const res = await postAPI(`${apiUrls.auth}`, {
-        email: data.email,
+        employee_code: data.employee_code,
         password: data.password,
       });
 
@@ -154,25 +154,21 @@ const Login = () => {
             {/* Email */}
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">
-                Email address
+                Employee Code
               </label>
 
               <input
-                type="email"
-                placeholder="name@company.com"
-                className={inputClass(errors.email)}
-                {...register("email", {
-                  required: "Email address is required",
-                  pattern: {
-                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    message: "Please enter a valid email address",
-                  },
+                type="text"
+                placeholder="Enter your employee code"
+                className={inputClass(errors.employee_code)}
+                {...register("employee_code", {
+                  required: "Employee code is required",
                 })}
               />
 
-              {errors.email && (
+              {errors.employee_code && (
                 <p className="text-red-500 text-xs mt-1">
-                  {errors.email.message}
+                  {errors.employee_code.message}
                 </p>
               )}
             </div>

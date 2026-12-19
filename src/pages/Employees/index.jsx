@@ -23,6 +23,7 @@ const emptyForm = {
   first_name: "",
   last_name: "",
   email: "",
+  employee_code: "",
   role: "Employee",
   mobile_number: "",
   password: "",
@@ -46,6 +47,7 @@ const Employees = () => {
       first_name: "",
       last_name: "",
       email: "",
+      employee_code: "",
       role: "Employee",
       mobile_number: "",
       password: "",
@@ -70,7 +72,8 @@ const Employees = () => {
     return (
       employee.first_name.toLowerCase().includes(searchValue) ||
       employee.last_name.toLowerCase().includes(searchValue) ||
-      employee.email.toLowerCase().includes(searchValue)
+      employee.email.toLowerCase().includes(searchValue) ||
+      employee.employee_code.toLowerCase().includes(searchValue)
     );
   });
 
@@ -81,6 +84,7 @@ const Employees = () => {
       first_name: "",
       last_name: "",
       email: "",
+      employee_code: "",
       role: "Employee",
       mobile_number: "",
       password: "",
@@ -97,6 +101,7 @@ const Employees = () => {
       first_name: employee.first_name,
       last_name: employee.last_name,
       email: employee.email,
+      employee_code: employee.employee_code,
       role: employee.role === "admin" ? "1" : "2",
       mobile_number: employee.mobile_number,
       password: employee.password || "",
@@ -232,7 +237,7 @@ const Employees = () => {
                 >
                   <th className="px-6 py-4 font-semibold">First Name</th>
                   <th className="px-6 py-4 font-semibold">Last Name</th>
-                  <th className="px-6 py-4 font-semibold">Email Address</th>
+                  <th className="px-6 py-4 font-semibold">Employee Code</th>
                   <th className="px-6 py-4 w-16"></th>
                 </tr>
               </thead>
@@ -257,11 +262,18 @@ const Employees = () => {
                       {employee.last_name}
                     </td>
 
-                    <td
+                    {/* <td
                       className="px-6 py-4 text-sm
                     text-slate-600"
                     >
                       {employee.email}
+                    </td> */}
+
+                    <td
+                      className="px-6 py-4 text-sm
+                    text-slate-600"
+                    >
+                      {employee.employee_code}
                     </td>
 
                     {/* Three Dot Menu */}
@@ -514,19 +526,13 @@ const Employees = () => {
                 {/* Email */}
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">
-                    Email Address <span className="text-red-500">*</span>
+                    Email Address
                   </label>
 
                   <input
                     type="email"
                     placeholder="name@company.com"
-                    {...register("email", {
-                      required: "Email address is required",
-                      pattern: {
-                        value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                        message: "Please enter a valid email address",
-                      },
-                    })}
+                    {...register("email")}
                     className="w-full h-11 px-3 rounded-lg border border-slate-200
     outline-none focus:border-blue-500 focus:ring-2
     focus:ring-blue-100 text-sm"
@@ -535,6 +541,30 @@ const Employees = () => {
                   {errors.email && (
                     <p className="text-xs text-red-500 mt-1">
                       {errors.email.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Employee Code */}
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">
+                    Employee Code <span className="text-red-500">*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    placeholder="Employee code"
+                    {...register("employee_code", {
+                      required: "Employee code is required",
+                    })}
+                    className="w-full h-11 px-3 rounded-lg border border-slate-200
+    outline-none focus:border-blue-500 focus:ring-2
+    focus:ring-blue-100 text-sm"
+                  />
+
+                  {errors.employee_code && (
+                    <p className="text-xs text-red-500 mt-1">
+                      {errors.employee_code.message}
                     </p>
                   )}
                 </div>

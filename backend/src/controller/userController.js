@@ -3,13 +3,20 @@ import * as userService from "../services/userService.js";
 
 export const createUser = async (req, res) => {
   try {
-    const { first_name, last_name, email, mobile_number, role, password } =
-      req.body;
+    const {
+      first_name,
+      last_name,
+      email,
+      employee_code,
+      mobile_number,
+      role,
+      password,
+    } = req.body;
 
     if (
       !first_name ||
       !last_name ||
-      !email ||
+      !employee_code ||
       !mobile_number ||
       !role ||
       !password
@@ -38,8 +45,6 @@ export const createUser = async (req, res) => {
       status: 201,
     });
   } catch (error) {
-    console.error("Create User Error:", error);
-
     return res.status(error.code === "ER_DUP_ENTRY" ? 409 : 500).json({
       success: false,
       status: error.code === "ER_DUP_ENTRY" ? 409 : 500,
@@ -55,13 +60,20 @@ export const editUser = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const { first_name, last_name, email, mobile_number, role, password } =
-      req.body;
+    const {
+      first_name,
+      last_name,
+      email,
+      employee_code,
+      mobile_number,
+      role,
+      password,
+    } = req.body;
 
     if (
       !first_name ||
       !last_name ||
-      !email ||
+      !employee_code ||
       !mobile_number ||
       !role ||
       !password

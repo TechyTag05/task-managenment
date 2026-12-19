@@ -1,7 +1,14 @@
 import db from "../config/database.js";
 
 export const getAllTasks = async (filters = {}) => {
-  const { search = "", priorityId = "", statusId = "", email = "" } = filters;
+  const {
+    search = "",
+    siteCustomerId = "",
+    employeeId = "",
+    statusId = "",
+    userId,
+    role,
+  } = filters;
 
   let query = `
     SELECT
@@ -28,10 +35,19 @@ export const getAllTasks = async (filters = {}) => {
     LEFT JOIN users u
       ON u.id = t.assigned_to
 
+      LEFT JOIN masters m
+  ON m.id = t.site_customer_id
+
     WHERE 1 = 1
   `;
 
   const values = [];
+
+  // LOGGED-IN USER FILTER
+  if (role?.toLowerCase() !== "admin") {
+    query += ` AND t.assigned_to = ?`;
+    values.push(userId);
+  }
 
   // GLOBAL SEARCH
   if (search.trim()) {
@@ -40,7 +56,7 @@ export const getAllTasks = async (filters = {}) => {
         t.description LIKE ?
         OR u.first_name LIKE ?
         OR u.last_name LIKE ?
-        OR u.email LIKE ?
+        OR m.name LIKE ?
       )
     `;
 
@@ -49,22 +65,22 @@ export const getAllTasks = async (filters = {}) => {
     values.push(searchValue, searchValue, searchValue, searchValue);
   }
 
-  // PRIORITY FILTER
-  if (priorityId) {
-    query += ` AND t.priority_id = ?`;
-    values.push(Number(priorityId));
+  // SITE / CUSTOMER FILTER
+  if (siteCustomerId) {
+    query += ` AND t.site_customer_id = ?`;
+    values.push(Number(siteCustomerId));
+  }
+
+  // EMPLOYEE FILTER
+  if (employeeId && role?.toLowerCase() === "admin") {
+    query += ` AND t.assigned_to = ?`;
+    values.push(Number(employeeId));
   }
 
   // STATUS FILTER
   if (statusId) {
     query += ` AND t.status_id = ?`;
     values.push(Number(statusId));
-  }
-
-  // EMPLOYEE EMAIL FILTER
-  if (email.trim()) {
-    query += ` AND u.email LIKE ?`;
-    values.push(`%${email.trim()}%`);
   }
 
   query += ` ORDER BY t.id DESC`;
