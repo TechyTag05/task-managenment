@@ -10,6 +10,8 @@ export const getAllTasks = async (filters = {}) => {
     role,
   } = filters;
 
+  const isAdmin = role?.toLowerCase() === "admin";
+
   let query = `
     SELECT
       t.id,
@@ -35,16 +37,16 @@ export const getAllTasks = async (filters = {}) => {
     LEFT JOIN users u
       ON u.id = t.assigned_to
 
-      LEFT JOIN masters m
-  ON m.id = t.site_customer_id
+    LEFT JOIN masters m
+      ON m.id = t.site_customer_id
 
     WHERE 1 = 1
   `;
 
   const values = [];
 
-  // LOGGED-IN USER FILTER
-  if (role?.toLowerCase() !== "admin") {
+  // ROLE-BASED FILTER
+  if (!isAdmin) {
     query += ` AND t.assigned_to = ?`;
     values.push(userId);
   }
@@ -71,8 +73,8 @@ export const getAllTasks = async (filters = {}) => {
     values.push(Number(siteCustomerId));
   }
 
-  // EMPLOYEE FILTER
-  if (employeeId && role?.toLowerCase() === "admin") {
+  // EMPLOYEE FILTER (ADMIN ONLY)
+  if (isAdmin && employeeId) {
     query += ` AND t.assigned_to = ?`;
     values.push(Number(employeeId));
   }

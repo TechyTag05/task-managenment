@@ -8,7 +8,7 @@ export const getTasks = async (req, res) => {
       employeeId: req.query.employeeId || "",
       statusId: req.query.statusId || "",
 
-      userId: req.query.id,
+      userId: req.query.userId,
       role: req.query.role,
     });
 

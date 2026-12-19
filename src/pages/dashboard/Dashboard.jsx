@@ -140,7 +140,9 @@ const Dashboard = () => {
       setLoading(true);
       setError(false);
 
-      const response = await getAPI(`${apiUrls.dashboard}/${user.id}`);
+      const response = await getAPI(
+        `${apiUrls.dashboard}/${user.id}/${user.role}`,
+      );
 
       if (response?.success) {
         setDashboardData({

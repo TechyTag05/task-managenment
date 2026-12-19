@@ -1,6 +1,13 @@
 import db from "../config/database.js";
 
-export const getDashboardData = async (userId) => {
+export const getDashboardData = async (userId, role) => {
+  const isAdmin = role === "admin";
+
+  // Apply user filter only for employees
+  const taskFilter = isAdmin ? "" : "WHERE t.assigned_to = ?";
+
+  const taskParams = isAdmin ? [] : [userId];
+
   // 1. Dashboard statistics
   const [statistics] = await db.execute(
     `
@@ -36,12 +43,12 @@ export const getDashboardData = async (userId) => {
       ON s.id = t.status_id
       AND s.master_type = 'STATUS'
 
-    WHERE t.assigned_to = ?
+    ${taskFilter}
     `,
-    [userId],
+    taskParams,
   );
 
-  // 2. Latest three tasks assigned to logged-in user
+  // 2. Latest three tasks
   const [recentTasks] = await db.execute(
     `
     SELECT
@@ -70,16 +77,20 @@ export const getDashboardData = async (userId) => {
       ON p.id = t.priority_id
       AND p.master_type = 'PRIORITY'
 
-    WHERE t.assigned_to = ?
+    ${taskFilter}
 
     ORDER BY t.created_at DESC, t.id DESC
 
     LIMIT 3
     `,
-    [userId],
+    taskParams,
   );
 
-  // 3. Latest three activities for assigned tasks
+  // 3. Latest three activities
+  const activityFilter = isAdmin ? "" : "WHERE t.assigned_to = ?";
+
+  const activityParams = isAdmin ? [] : [userId, userId];
+
   const [recentActivities] = await db.execute(
     `
     SELECT *
@@ -118,7 +129,7 @@ export const getDashboardData = async (userId) => {
         ON newStatus.id = h.new_status_id
         AND newStatus.master_type = 'STATUS'
 
-      WHERE t.assigned_to = ?
+      ${activityFilter}
 
       UNION ALL
 
@@ -143,7 +154,7 @@ export const getDashboardData = async (userId) => {
       LEFT JOIN users u
         ON u.id = c.user_id
 
-      WHERE t.assigned_to = ?
+      ${activityFilter}
 
     ) AS activities
 
@@ -151,7 +162,7 @@ export const getDashboardData = async (userId) => {
 
     LIMIT 3
     `,
-    [userId, userId],
+    activityParams,
   );
 
   return {

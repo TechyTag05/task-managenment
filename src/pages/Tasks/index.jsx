@@ -707,34 +707,38 @@ const Tasks = () => {
           </div>
 
           {/* SITE / CUSTOMER */}
-          <select
-            value={filterSite}
-            onChange={(e) => setFilterSite(e.target.value)}
-            className={selectClass}
-          >
-            <option value="">All Sites / Customers</option>
+          {user.role == "admin" && (
+            <select
+              value={filterSite}
+              onChange={(e) => setFilterSite(e.target.value)}
+              className={selectClass}
+            >
+              <option value="">All Sites / Customers</option>
 
-            {sites.map((site) => (
-              <option key={site.id} value={site.id}>
-                {site.name}
-              </option>
-            ))}
-          </select>
+              {sites.map((site) => (
+                <option key={site.id} value={site.id}>
+                  {site.name}
+                </option>
+              ))}
+            </select>
+          )}
 
           {/* EMPLOYEE */}
-          <select
-            value={filterEmployee}
-            onChange={(e) => setFilterEmployee(e.target.value)}
-            className={selectClass}
-          >
-            <option value="">All Employees</option>
+          {user.role == "admin" && (
+            <select
+              value={filterEmployee}
+              onChange={(e) => setFilterEmployee(e.target.value)}
+              className={selectClass}
+            >
+              <option value="">All Employees</option>
 
-            {employees.map((employee) => (
-              <option key={employee.id} value={employee.id}>
-                {employee.name}
-              </option>
-            ))}
-          </select>
+              {employees.map((employee) => (
+                <option key={employee.id} value={employee.id}>
+                  {employee.name}
+                </option>
+              ))}
+            </select>
+          )}
 
           {/* STATUS */}
           <select
