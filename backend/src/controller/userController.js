@@ -47,11 +47,11 @@ export const createUser = async (req, res) => {
   } catch (error) {
     return res.status(error.code === "ER_DUP_ENTRY" ? 409 : 500).json({
       success: false,
-      status: error.code === "ER_DUP_ENTRY" ? 409 : 500,
       message:
         error.code === "ER_DUP_ENTRY"
-          ? "Email or mobile number already exists"
-          : "Failed to create user",
+          ? "Email, employee code or mobile number already exists"
+          : error.message,
+      status: error.code === "ER_DUP_ENTRY" ? 409 : 500,
     });
   }
 };

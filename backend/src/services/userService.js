@@ -2,37 +2,47 @@ import db from "../config/database.js";
 import bcrypt from "bcryptjs";
 
 // ADD USER
+
 export const addUser = async (userData) => {
-  const { first_name, last_name, email, mobile_number, role, password } =
-    userData;
-
-  // Mobile number is the initial password
-  // const password_ = await bcrypt.hash(password, 10);
-
-  const query = `
-    INSERT INTO users (
+  try {
+    const {
       first_name,
       last_name,
       email,
       employee_code,
       mobile_number,
       role,
-      password
-    )
-    VALUES (?, ?, ?, ?, ?, ?)
-  `;
+      password,
+    } = userData;
 
-  const [result] = await db.execute(query, [
-    first_name,
-    last_name,
-    email,
-    employee_code,
-    mobile_number,
-    role,
-    password,
-  ]);
+    const query = `
+      INSERT INTO users (
+        first_name,
+        last_name,
+        email,
+        employee_code,
+        mobile_number,
+        role,
+        password
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `;
 
-  return result;
+    const [result] = await db.execute(query, [
+      first_name,
+      last_name,
+      email,
+      employee_code,
+      mobile_number,
+      role,
+      password,
+    ]);
+
+    return result;
+  } catch (error) {
+    console.error("ADD USER SERVICE ERROR:", error);
+    throw error;
+  }
 };
 
 // EDIT USER
