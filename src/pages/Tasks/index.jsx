@@ -915,10 +915,17 @@ const Tasks = () => {
             {/* Top row */}
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-semibold text-gray-500">
-                {`Assigned To : ${getEmployeeName(task.assignedTo)}`}
+                {`To : ${getEmployeeName(task.assignedTo)}`}
               </p>
 
               <div className="flex items-center gap-1">
+                <span className="inline-flex items-center gap-1.5 text-sm text-gray-600">
+                  <FontAwesomeIcon
+                    icon={faComments}
+                    className="text-gray-400"
+                  />
+                  {task.commentCount}
+                </span>
                 <button
                   onClick={() => openTaskDetails(task)}
                   className="rounded-lg p-1.5 text-blue-600 hover:bg-blue-50"
