@@ -12,6 +12,7 @@ const Login = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [isRegister, setIsRegister] = useState(false);
+  const [isLoading, setisLoading] = useState(false);
 
   const {
     register,
@@ -25,11 +26,12 @@ const Login = () => {
 
   const onSubmit = async (data) => {
     try {
+      setisLoading(true);
       const res = await postAPI(`${apiUrls.auth}`, {
         employee_code: data.employee_code,
         password: data.password,
       });
-
+      setisLoading(false);
       if (res?.success) {
         login(res.data);
 
@@ -238,9 +240,20 @@ const Login = () => {
             {/* Submit */}
             <button
               type="submit"
-              className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition shadow-sm"
+              disabled={isLoading}
+              className="w-full h-12 bg-blue-600 hover:bg-blue-700 disabled:opacity-70 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition shadow-sm flex items-center justify-center gap-2"
             >
-              {isRegister ? "Create account" : "Sign in"}
+              {isLoading ? (
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 bg-white rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                  <span className="w-2 h-2 bg-white rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                  <span className="w-2 h-2 bg-white rounded-full animate-bounce"></span>
+                </span>
+              ) : isRegister ? (
+                "Create account"
+              ) : (
+                "Sign in"
+              )}
             </button>
           </form>
 

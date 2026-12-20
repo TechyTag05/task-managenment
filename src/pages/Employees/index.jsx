@@ -36,6 +36,7 @@ const Employees = () => {
   const [activeMenu, setActiveMenu] = useState(null);
   const [editingEmployee, setEditingEmployee] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const {
     register,
@@ -116,16 +117,20 @@ const Employees = () => {
 
     if (editingEmployee) {
       // EDIT USER
+      setIsLoading(true);
       res = await putAPI(`${apiUrls.users}/${editingEmployee.id}`, {
         ...data,
         role: data.role === "1" ? "admin" : "employee",
       });
+      setIsLoading(false);
     } else {
       // ADD USER
+      setIsLoading(true);
       res = await postAPI(`${apiUrls.users}`, {
         ...data,
         role: data.role === "1" ? "admin" : "employee",
       });
+      setIsLoading(false);
     }
     if (res?.success) {
       displayToast(
@@ -157,8 +162,9 @@ const Employees = () => {
     }
 
     try {
+      setIsLoading(true);
       const response = await deleteAPI(`${apiUrls.users}/${id}`);
-
+      setIsLoading(false);
       if (response?.success) {
         displayToast("Employee deleted successfully!", "success");
         await fetchUsers();
@@ -685,7 +691,17 @@ const Employees = () => {
                   bg-blue-600 hover:bg-blue-700
                   text-white text-sm font-semibold transition"
                 >
-                  {editingEmployee ? "Save Changes" : "Create User"}
+                  {isLoading ? (
+                    <span className="flex items-center gap-1">
+                      <span className="w-2 h-2 bg-white rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                      <span className="w-2 h-2 bg-white rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                      <span className="w-2 h-2 bg-white rounded-full animate-bounce"></span>
+                    </span>
+                  ) : editingEmployee ? (
+                    "Save Changes"
+                  ) : (
+                    "Create User"
+                  )}
                 </button>
               </div>
             </form>

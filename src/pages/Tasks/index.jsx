@@ -95,7 +95,6 @@ const Tasks = () => {
   const [statuses, setStatuses] = useState([]);
 
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
 
   const [showTaskModal, setShowTaskModal] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState(null);
@@ -108,6 +107,7 @@ const Tasks = () => {
   const [filterSite, setFilterSite] = useState("");
   const [filterEmployee, setFilterEmployee] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
+  const [isLoading, setisLoading] = useState(false);
 
   // ADD TASK FORM
   const {
@@ -319,8 +319,6 @@ const Tasks = () => {
 
   const onSubmit = async (values) => {
     try {
-      setSaving(true);
-
       const deadline = values.deadline
         ? [
             values.deadline.getFullYear(),
@@ -338,9 +336,9 @@ const Tasks = () => {
         statusId: Number(values.statusId),
         userId: userDetails.id,
       };
-
+      setisLoading(true);
       const response = await createTaskAPI(payload);
-
+      setisLoading(false);
       if (response?.success) {
         displayToast(response?.message, "success");
         closeTaskModal();
@@ -353,7 +351,7 @@ const Tasks = () => {
       console.error("Create task error:", error);
       displayToast("Something went wrong while creating task", "failed");
     } finally {
-      setSaving(false);
+      setisLoading(false);
     }
   };
 
@@ -383,8 +381,6 @@ const Tasks = () => {
 
   const onUpdateTask = async (values) => {
     try {
-      setSaving(true);
-
       const deadline = values.deadline
         ? [
             values.deadline.getFullYear(),
@@ -402,9 +398,9 @@ const Tasks = () => {
         statusId: Number(values.statusId),
         id: selectedTaskId,
       };
-
+      setisLoading(true);
       const response = await updateTaskAPI(selectedTaskId, payload);
-
+      setisLoading(false);
       if (response?.success) {
         displayToast(response?.message, "success");
 
@@ -418,7 +414,7 @@ const Tasks = () => {
       console.error("Update task error:", error);
       displayToast("Something went wrong while updating task", "failed");
     } finally {
-      setSaving(false);
+      setisLoading(false);
     }
   };
 
@@ -1012,11 +1008,19 @@ const Tasks = () => {
 
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={isLoading}
                   className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
                 >
                   <FontAwesomeIcon icon={faPlus} className="mr-2" />
-                  {saving ? "Creating..." : "Create Task"}
+                  {isLoading ? (
+                    <span className="flex items-center gap-1">
+                      <span className="w-2 h-2 bg-white rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                      <span className="w-2 h-2 bg-white rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                      <span className="w-2 h-2 bg-white rounded-full animate-bounce"></span>
+                    </span>
+                  ) : (
+                    "Create Task"
+                  )}
                 </button>
               </div>
             </form>
@@ -1227,11 +1231,19 @@ const Tasks = () => {
               <button
                 type="submit"
                 form="edit-task-form"
-                disabled={saving}
+                disabled={isLoading}
                 className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 <FontAwesomeIcon icon={faPenToSquare} className="mr-2" />
-                {saving ? "Updating..." : "Update Task"}
+                {isLoading ? (
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 bg-white rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                    <span className="w-2 h-2 bg-white rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                    <span className="w-2 h-2 bg-white rounded-full animate-bounce"></span>
+                  </span>
+                ) : (
+                  "Update Task"
+                )}
               </button>
             </div>
           </div>
