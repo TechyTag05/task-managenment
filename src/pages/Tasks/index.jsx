@@ -171,7 +171,7 @@ const Tasks = () => {
 
       setSites(result.sites);
       // setEmployees(result.employees);
-      // setPriorities(result.priorities);
+      setPriorities(result.priorities);
       setStatuses(result.statuses);
     } catch (error) {
       console.error("Dropdown loading error:", error);
@@ -206,7 +206,6 @@ const Tasks = () => {
         displayToast(response?.message || "Failed to load tasks", "failed");
       }
     } catch (error) {
-      console.error("Task loading error:", error);
       displayToast("Unable to load tasks", "failed");
     } finally {
       setLoading(false);
@@ -916,7 +915,7 @@ const Tasks = () => {
             {/* Top row */}
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-semibold text-gray-500">
-                Task #{index + 1}
+                {`Assigned To : ${getEmployeeName(task.assignedTo)}`}
               </p>
 
               <div className="flex items-center gap-1">
