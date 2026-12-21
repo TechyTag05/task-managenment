@@ -9,6 +9,8 @@ import {
   faListAlt,
   faBuilding,
   faXmark,
+  faCalendarCheck,
+  faClipboardCheck,
 } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../../context/AuthContext";
 
@@ -24,6 +26,18 @@ const menuItems = [
     path: "/tasks",
     icon: faClipboardList,
     roles: ["admin", "employee"],
+  },
+  {
+    name: "Attendance Center",
+    path: "/attendance/center",
+    icon: faCalendarCheck,
+    roles: ["admin", "employee"],
+  },
+  {
+    name: "Attendance Records",
+    path: "/attendance/records",
+    icon: faClipboardCheck,
+    roles: ["admin"],
   },
   {
     name: "Employees",

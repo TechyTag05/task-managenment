@@ -11,6 +11,8 @@ import Tasks from "../pages/Tasks";
 
 import ProtectedRoute from "./ProtectedRoute";
 import RoleProtectedRoute from "../components/common/RoleProtectedRoute";
+import AttendanceCenter from "../pages/attendance/AttendanceCenter";
+import AttendanceRecords from "../pages/attendance/AttendanceRecords";
 
 const AppRoutes = () => {
   return (
@@ -35,12 +37,14 @@ const AppRoutes = () => {
             }
           >
             <Route path="/tasks" element={<Tasks />} />
+            <Route path="/attendance/center" element={<AttendanceCenter />} />
           </Route>
 
           {/* Admin only */}
           <Route element={<RoleProtectedRoute allowedRoles={["Admin"]} />}>
             <Route path="/employees" element={<Employees />} />
             <Route path="/master" element={<Masters />} />
+            <Route path="/attendance/records" element={<AttendanceRecords />} />
           </Route>
         </Route>
       </Route>

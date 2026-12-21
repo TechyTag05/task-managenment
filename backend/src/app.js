@@ -5,6 +5,8 @@ import authRoutes from "./routes/authRoutes.js";
 import masterRoutes from "./routes/masterRoutes.js";
 import taskRoutes from "./routes/taskRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
+import shiftRoutes from "./routes/shiftRoutes.js";
+import attendanceRoutes from "./routes/attendanceRoutes.js";
 
 const app = express();
 
@@ -33,6 +35,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/masters", masterRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/shifts", shiftRoutes);
+app.use("/api/attendance", attendanceRoutes);
 
 // Welcome API
 app.get("/", (req, res) => {
