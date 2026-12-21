@@ -109,6 +109,11 @@ const Tasks = () => {
   const [filterStatus, setFilterStatus] = useState("");
   const [isLoading, setisLoading] = useState(false);
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize] = useState(15);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+
   // ADD TASK FORM
   const {
     register,
@@ -156,12 +161,14 @@ const Tasks = () => {
       message: "",
     },
   });
+
   const resetFilters = () => {
     setSearch("");
     setDebouncedSearch("");
     setFilterSite("");
     setFilterEmployee("");
     setFilterStatus("");
+    setCurrentPage(1);
   };
 
   // Load master dropdowns
@@ -191,26 +198,44 @@ const Tasks = () => {
         statusId: filterStatus,
         userId: user?.id,
         role: user?.role,
+        page: currentPage,
+        limit: pageSize,
       };
 
       const response = await getTasksAPI(params);
 
       if (response?.success) {
+        const taskData = response.data || [];
+
         setTasks(
-          getResponseData(response).map((task) => ({
+          taskData.map((task) => ({
             ...task,
             comments: task.comments || [],
           })),
         );
+
+        setTotalRecords(Number(response.pagination?.totalRecords || 0));
+
+        setTotalPages(Number(response.pagination?.totalPages || 0));
       } else {
         displayToast(response?.message || "Failed to load tasks", "failed");
       }
     } catch (error) {
+      console.error("Load tasks error:", error);
       displayToast("Unable to load tasks", "failed");
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, filterSite, filterEmployee, filterStatus]);
+  }, [
+    debouncedSearch,
+    filterSite,
+    filterEmployee,
+    filterStatus,
+    currentPage,
+    pageSize,
+    user?.id,
+    user?.role,
+  ]);
 
   const fetchUsers = useCallback(async () => {
     const res = await getAPI(`${apiUrls.users}`);
@@ -233,6 +258,7 @@ const Tasks = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim());
+      setCurrentPage(1);
     }, 500);
 
     return () => clearTimeout(timer);
@@ -479,6 +505,18 @@ const Tasks = () => {
     }
   };
 
+  const getPageNumbers = () => {
+    const pages = [];
+    const start = Math.max(1, currentPage - 2);
+    const end = Math.min(totalPages, currentPage + 2);
+
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
+
+    return pages;
+  };
+
   // Reusable task fields
   const renderTaskFields = (formRegister, formControl, formErrors) => (
     <>
@@ -705,7 +743,10 @@ const Tasks = () => {
           {user.role == "admin" && (
             <select
               value={filterSite}
-              onChange={(e) => setFilterSite(e.target.value)}
+              onChange={(e) => {
+                setFilterSite(e.target.value);
+                setCurrentPage(1);
+              }}
               className={selectClass}
             >
               <option value="">All Sites / Customers</option>
@@ -722,7 +763,10 @@ const Tasks = () => {
           {user.role == "admin" && (
             <select
               value={filterEmployee}
-              onChange={(e) => setFilterEmployee(e.target.value)}
+              onChange={(e) => {
+                setFilterEmployee(e.target.value);
+                setCurrentPage(1);
+              }}
               className={selectClass}
             >
               <option value="">All Employees</option>
@@ -738,7 +782,10 @@ const Tasks = () => {
           {/* STATUS */}
           <select
             value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
+            onChange={(e) => {
+              setFilterStatus(e.target.value);
+              setCurrentPage(1);
+            }}
             className={selectClass}
           >
             <option value="">All Statuses</option>
@@ -799,7 +846,7 @@ const Tasks = () => {
         <p className="text-sm text-gray-500">Total Tasks</p>
 
         <p className="mt-1 text-2xl font-semibold text-gray-800">
-          {tasks.length}
+          {totalRecords}
         </p>
       </div>
 
@@ -970,6 +1017,97 @@ const Tasks = () => {
           </div>
         )}
       </div>
+
+      {/* PAGINATION */}
+      {totalRecords > 0 && (
+        <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+          {/* RECORD INFORMATION */}
+          <p className="text-sm text-gray-500">
+            Showing{" "}
+            <span className="font-medium text-gray-800">
+              {(currentPage - 1) * pageSize + 1}
+            </span>{" "}
+            to{" "}
+            <span className="font-medium text-gray-800">
+              {Math.min(currentPage * pageSize, totalRecords)}
+            </span>{" "}
+            of <span className="font-medium text-gray-800">{totalRecords}</span>{" "}
+            tasks
+          </p>
+
+          {/* PAGE BUTTONS */}
+          <div className="flex items-center justify-center gap-1">
+            {/* PREVIOUS */}
+            <button
+              type="button"
+              onClick={() => setCurrentPage((prev) => prev - 1)}
+              disabled={currentPage === 1 || loading}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <span aria-hidden="true">‹</span>
+            </button>
+
+            {/* FIRST PAGE */}
+            {currentPage > 3 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage(1)}
+                  className="h-9 min-w-9 rounded-lg border border-gray-300 px-3 text-sm text-gray-600 hover:bg-gray-50"
+                >
+                  1
+                </button>
+                {currentPage > 4 && (
+                  <span className="px-1 text-gray-400">...</span>
+                )}
+              </>
+            )}
+
+            {/* PAGE NUMBERS */}
+            {getPageNumbers().map((page) => (
+              <button
+                key={page}
+                type="button"
+                onClick={() => setCurrentPage(page)}
+                disabled={loading}
+                className={`h-9 min-w-9 rounded-lg border px-3 text-sm font-medium transition ${
+                  currentPage === page
+                    ? "border-blue-600 bg-blue-600 text-white"
+                    : "border-gray-300 text-gray-600 hover:bg-gray-50"
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+
+            {/* LAST PAGE */}
+            {currentPage < totalPages - 2 && (
+              <>
+                {currentPage < totalPages - 3 && (
+                  <span className="px-1 text-gray-400">...</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage(totalPages)}
+                  className="h-9 min-w-9 rounded-lg border border-gray-300 px-3 text-sm text-gray-600 hover:bg-gray-50"
+                >
+                  {totalPages}
+                </button>
+              </>
+            )}
+
+            {/* NEXT */}
+            <button
+              type="button"
+              onClick={() => setCurrentPage((prev) => prev + 1)}
+              disabled={currentPage >= totalPages || loading}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <span aria-hidden="true">›</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ADD TASK MODAL */}
       {showTaskModal && (

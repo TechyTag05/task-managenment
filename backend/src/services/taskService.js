@@ -8,11 +8,73 @@ export const getAllTasks = async (filters = {}) => {
     statusId = "",
     userId,
     role,
+    page = 1,
+    limit = 15,
   } = filters;
 
   const isAdmin = role?.toLowerCase() === "admin";
 
-  let query = `
+  const currentPage = Math.max(1, Number(page) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number(limit) || 15));
+  const offset = (currentPage - 1) * pageSize;
+
+  let whereQuery = ` WHERE 1 = 1 `;
+  const values = [];
+
+  // ROLE-BASED FILTER
+  if (!isAdmin) {
+    whereQuery += ` AND t.assigned_to = ?`;
+    values.push(userId);
+  }
+
+  // GLOBAL SEARCH
+  if (search.trim()) {
+    whereQuery += `
+      AND (
+        t.description LIKE ?
+        OR u.first_name LIKE ?
+        OR u.last_name LIKE ?
+        OR m.name LIKE ?
+      )
+    `;
+
+    const searchValue = `%${search.trim()}%`;
+    values.push(searchValue, searchValue, searchValue, searchValue);
+  }
+
+  // SITE / CUSTOMER FILTER
+  if (siteCustomerId) {
+    whereQuery += ` AND t.site_customer_id = ?`;
+    values.push(Number(siteCustomerId));
+  }
+
+  // EMPLOYEE FILTER
+  if (isAdmin && employeeId) {
+    whereQuery += ` AND t.assigned_to = ?`;
+    values.push(Number(employeeId));
+  }
+
+  // STATUS FILTER
+  if (statusId) {
+    whereQuery += ` AND t.status_id = ?`;
+    values.push(Number(statusId));
+  }
+
+  // TOTAL MATCHING RECORDS
+  const countQuery = `
+    SELECT COUNT(*) AS total
+    FROM tasks t
+    LEFT JOIN users u ON u.id = t.assigned_to
+    LEFT JOIN masters m ON m.id = t.site_customer_id
+    ${whereQuery}
+  `;
+
+  const [countRows] = await db.execute(countQuery, values);
+
+  const totalRecords = Number(countRows[0].total);
+
+  // FETCH PAGINATED TASKS
+  const tasksQuery = `
     SELECT
       t.id,
       t.site_customer_id AS siteCustomerId,
@@ -33,63 +95,26 @@ export const getAllTasks = async (filters = {}) => {
       ) AS commentCount
 
     FROM tasks t
+    LEFT JOIN users u ON u.id = t.assigned_to
+    LEFT JOIN masters m ON m.id = t.site_customer_id
 
-    LEFT JOIN users u
-      ON u.id = t.assigned_to
+    ${whereQuery}
 
-    LEFT JOIN masters m
-      ON m.id = t.site_customer_id
-
-    WHERE 1 = 1
+    ORDER BY t.id DESC
+    LIMIT ? OFFSET ?
   `;
 
-  const values = [];
+  const [rows] = await db.execute(tasksQuery, [...values, pageSize, offset]);
 
-  // ROLE-BASED FILTER
-  if (!isAdmin) {
-    query += ` AND t.assigned_to = ?`;
-    values.push(userId);
-  }
-
-  // GLOBAL SEARCH
-  if (search.trim()) {
-    query += `
-      AND (
-        t.description LIKE ?
-        OR u.first_name LIKE ?
-        OR u.last_name LIKE ?
-        OR m.name LIKE ?
-      )
-    `;
-
-    const searchValue = `%${search.trim()}%`;
-
-    values.push(searchValue, searchValue, searchValue, searchValue);
-  }
-
-  // SITE / CUSTOMER FILTER
-  if (siteCustomerId) {
-    query += ` AND t.site_customer_id = ?`;
-    values.push(Number(siteCustomerId));
-  }
-
-  // EMPLOYEE FILTER (ADMIN ONLY)
-  if (isAdmin && employeeId) {
-    query += ` AND t.assigned_to = ?`;
-    values.push(Number(employeeId));
-  }
-
-  // STATUS FILTER
-  if (statusId) {
-    query += ` AND t.status_id = ?`;
-    values.push(Number(statusId));
-  }
-
-  query += ` ORDER BY t.id DESC`;
-
-  const [rows] = await db.execute(query, values);
-
-  return rows;
+  return {
+    tasks: rows,
+    pagination: {
+      currentPage,
+      pageSize,
+      totalRecords,
+      totalPages: Math.ceil(totalRecords / pageSize),
+    },
+  };
 };
 
 export const createTask = async (data) => {

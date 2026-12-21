@@ -2,19 +2,32 @@ import * as taskService from "../services/taskService.js";
 
 export const getTasks = async (req, res) => {
   try {
-    const tasks = await taskService.getAllTasks({
-      search: req.query.search || "",
-      siteCustomerId: req.query.siteCustomerId || "",
-      employeeId: req.query.employeeId || "",
-      statusId: req.query.statusId || "",
+    const {
+      search = "",
+      siteCustomerId = "",
+      employeeId = "",
+      statusId = "",
+      page = 1,
+      limit = 15,
+      userId,
+      role,
+    } = req.query;
 
-      userId: req.query.userId,
-      role: req.query.role,
+    const result = await taskService.getAllTasks({
+      search,
+      siteCustomerId,
+      employeeId,
+      statusId,
+      userId,
+      role,
+      page: Number(page),
+      limit: Number(limit),
     });
 
     return res.status(200).json({
       success: true,
-      data: tasks,
+      data: result.tasks,
+      pagination: result.pagination,
     });
   } catch (error) {
     console.error("Get tasks error:", error);
@@ -25,6 +38,7 @@ export const getTasks = async (req, res) => {
     });
   }
 };
+
 export const addTask = async (req, res) => {
   try {
     const {
