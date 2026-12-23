@@ -101,10 +101,20 @@ export const getAllTasks = async (filters = {}) => {
     ${whereQuery}
 
     ORDER BY t.id DESC
-    LIMIT ? OFFSET ?
+    LIMIT ${pageSize} OFFSET ${offset}
   `;
 
-  const [rows] = await db.execute(tasksQuery, [...values, pageSize, offset]);
+  const [rows] = await db.execute(tasksQuery, values);
+
+  console.log({
+    currentPage,
+    pageSize,
+    offset,
+    types: {
+      pageSize: typeof pageSize,
+      offset: typeof offset,
+    },
+  });
 
   return {
     tasks: rows,
