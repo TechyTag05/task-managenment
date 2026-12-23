@@ -54,6 +54,7 @@ const AttendanceRecords = () => {
     search: "",
     attendanceDate: "",
     employeeId: "",
+    employee_code: "",
     shiftId: "",
     status: "",
   });
@@ -65,6 +66,7 @@ const AttendanceRecords = () => {
       search: "",
       attendanceDate: "",
       employeeId: "",
+      employee_code: "",
       shiftId: "",
       status: "",
     },
@@ -78,6 +80,7 @@ const AttendanceRecords = () => {
       const apiFilters = {
         attendanceDate: appliedFilters.attendanceDate || "",
         employeeId: appliedFilters.employeeId || "",
+        employee_code: appliedFilters.employee_code || "",
         shiftId: appliedFilters.shiftId || "",
       };
 
@@ -127,6 +130,7 @@ const AttendanceRecords = () => {
       search: "",
       attendanceDate: "",
       employeeId: "",
+      employee_code: "",
       shiftId: "",
       status: "",
     };
@@ -263,122 +267,10 @@ const AttendanceRecords = () => {
         ))}
       </div>
 
-      {/* Filters */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-5 flex items-center gap-2">
-          <FontAwesomeIcon icon={faFilter} className="text-blue-600" />
-          <h2 className="font-semibold text-slate-800">Filter Attendance</h2>
-        </div>
-
-        <form
-          onSubmit={handleSubmit(handleFilter)}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
-        >
-          <div>
-            <label className="mb-2 block text-xs font-medium text-slate-600">
-              Search Employee
-            </label>
-
-            <div className="relative">
-              <FontAwesomeIcon
-                icon={faSearch}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"
-              />
-              <input
-                {...register("search")}
-                placeholder="Name or employee code"
-                className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-2 block text-xs font-medium text-slate-600">
-              Attendance Date
-            </label>
-
-            <input
-              type="date"
-              {...register("attendanceDate")}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-xs font-medium text-slate-600">
-              Employee ID
-            </label>
-
-            <input
-              type="number"
-              min="1"
-              {...register("employeeId")}
-              placeholder="Employee ID"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-xs font-medium text-slate-600">
-              Shift
-            </label>
-
-            <select
-              {...register("shiftId")}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500"
-            >
-              <option value="">All Shifts</option>
-
-              {shifts.map((shift) => (
-                <option key={shift.id} value={shift.id}>
-                  {shift.shiftName}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="mb-2 block text-xs font-medium text-slate-600">
-              Status
-            </label>
-
-            <select
-              {...register("status")}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500"
-            >
-              <option value="">All Status</option>
-              <option value="Present">Present</option>
-              <option value="Late">Late</option>
-              <option value="Incomplete">Incomplete</option>
-            </select>
-          </div>
-
-          <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-3 xl:col-span-5">
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-            >
-              <FontAwesomeIcon icon={faSearch} />
-              Apply Filters
-            </button>
-
-            <button
-              type="button"
-              onClick={handleReset}
-              disabled={loading}
-              className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
-            >
-              <FontAwesomeIcon icon={faRotateLeft} />
-              Reset
-            </button>
-          </div>
-        </form>
-      </div>
-
       {/* Table */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-1 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+        {/* Compact Header + Filters */}
+        <div className="flex flex-col gap-4 border-b border-slate-100 p-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="font-semibold text-slate-800">
               Employee Attendance
@@ -387,9 +279,160 @@ const AttendanceRecords = () => {
               Showing {filteredRecords.length} matching records
             </p>
           </div>
+
+          <form
+            onSubmit={handleSubmit(handleFilter)}
+            className="flex flex-wrap items-center gap-2"
+          >
+            {/* Attendance Date */}
+            <div className="relative">
+              <input
+                type="date"
+                {...register("attendanceDate")}
+                title="Attendance Date"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-600 outline-none focus:border-blue-500 sm:w-36"
+              />
+            </div>
+
+            {/* Employee Code */}
+            <div className="relative">
+              <input
+                type="text"
+                {...register("employee_code")}
+                placeholder="Employee Code"
+                title="Employee Code"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-blue-500 sm:w-36"
+              />
+            </div>
+
+            {/* Apply Filter */}
+            <button
+              type="submit"
+              disabled={loading}
+              title="Apply Filters"
+              className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white transition hover:bg-blue-700 disabled:opacity-50"
+            >
+              <FontAwesomeIcon icon={faSearch} className="text-xs" />
+            </button>
+
+            {/* Reset Filter */}
+            <button
+              type="button"
+              onClick={handleReset}
+              disabled={loading}
+              title="Reset Filters"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
+            >
+              <FontAwesomeIcon icon={faRotateLeft} className="text-xs" />
+            </button>
+          </form>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="space-y-3 p-3 md:hidden">
+          {loading ? (
+            <div className="py-10 text-center text-sm text-slate-500">
+              Loading attendance records...
+            </div>
+          ) : paginatedRecords.length > 0 ? (
+            paginatedRecords.map((record) => {
+              const status = getStatus(record);
+
+              return (
+                <div
+                  key={record.id}
+                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                >
+                  {/* Employee Details */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-800">
+                        {record.employeeName || "--"}
+                      </h3>
+
+                      <p className="mt-1 text-xs text-slate-500">
+                        {record.employeeCode || `ID: ${record.employeeId}`}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[status]}`}
+                    >
+                      {status}
+                    </span>
+                  </div>
+
+                  <div className="my-3 border-t border-slate-100" />
+
+                  {/* Date and Shift */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <p className="text-xs text-slate-400">Attendance Date</p>
+                      <p className="mt-1 text-sm font-medium text-slate-700">
+                        {formatDate(record.attendanceDate)}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs text-slate-400">Shift</p>
+                      <p className="mt-1 text-sm font-medium text-slate-700">
+                        {record.shiftName || "--"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Check In / Check Out */}
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    <div className="rounded-lg bg-emerald-50 p-3">
+                      <div className="flex items-center gap-2 text-xs text-emerald-600">
+                        <FontAwesomeIcon icon={faClock} />
+                        Check In
+                      </div>
+
+                      <p className="mt-2 text-sm font-semibold text-emerald-800">
+                        {formatTime(record.checkInAt)}
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg bg-blue-50 p-3">
+                      <div className="flex items-center gap-2 text-xs text-blue-600">
+                        <FontAwesomeIcon icon={faClock} />
+                        Check Out
+                      </div>
+
+                      <p className="mt-2 text-sm font-semibold text-blue-800">
+                        {formatTime(record.checkOutAt)}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Early Checkout */}
+                  <div className="mt-3 flex items-center justify-between">
+                    <span className="text-xs text-slate-500">
+                      Early Checkout
+                    </span>
+
+                    {record.isEarlyCheckout ? (
+                      <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700">
+                        Yes
+                      </span>
+                    ) : (
+                      <span className="text-xs font-medium text-slate-600">
+                        No
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="py-10 text-center text-sm text-slate-500">
+              No attendance records found.
+            </div>
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[1050px] text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>

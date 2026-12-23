@@ -254,29 +254,34 @@ export const getEmployeeAttendance = async (employeeId) => {
 // ADMIN - GET ALL ATTENDANCE
 
 export const getAllAttendance = async (filters = {}) => {
-  const { attendanceDate, employeeId, shiftId } = filters;
+  const { attendanceDate, employeeId, employee_code, shiftId } = filters;
 
   let query = `
     SELECT
-      a.id,
-      a.employee_id AS employeeId,
-      CONCAT(u.first_name, ' ', u.last_name) AS employeeName,
-      u.employee_code AS employeeCode,
-      a.attendance_date AS attendanceDate,
-      a.check_in_at AS checkInAt,
-      a.check_out_at AS checkOutAt,
-      a.is_late AS isLate,
-      a.is_early_checkout AS isEarlyCheckout,
-      s.shift_name AS shiftName,
-      s.start_time AS shiftStart,
-      s.end_time AS shiftEnd
-    FROM employee_attendance a
-    INNER JOIN users u ON u.id = a.employee_id
-    INNER JOIN shifts s ON s.id = a.shift_id
-    WHERE 1 = 1
+  a.id,
+  a.employee_id AS employeeId,
+  CONCAT(u.first_name, ' ', u.last_name) AS employeeName,
+  u.employee_code AS employeeCode,
+  DATE_FORMAT(a.attendance_date, '%Y-%m-%d') AS attendanceDate,
+  a.check_in_at AS checkInAt,
+  a.check_out_at AS checkOutAt,
+  a.is_late AS isLate,
+  a.is_early_checkout AS isEarlyCheckout,
+  s.shift_name AS shiftName,
+  s.start_time AS shiftStart,
+  s.end_time AS shiftEnd
+  FROM employee_attendance a
+  INNER JOIN users u ON u.id = a.employee_id
+  INNER JOIN shifts s ON s.id = a.shift_id
+  WHERE 1 = 1
   `;
 
   const params = [];
+
+  if (employee_code) {
+    query += ` AND u.employee_code = ?`;
+    params.push(employee_code);
+  }
 
   if (attendanceDate) {
     query += ` AND a.attendance_date = ?`;
