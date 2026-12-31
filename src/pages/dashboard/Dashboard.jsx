@@ -14,6 +14,8 @@ import {
 import { apiUrls } from "../../Constants/apiURL";
 import { getAPI } from "../../Constants/apiServices";
 import { useAuth } from "../../context/AuthContext";
+import post from "../../assets/ACE Global 2027 New Year Greeting.png";
+import postDesk from "../../assets/ACE Global 2027 New Year Celebration.png";
 
 const statsConfig = [
   {
@@ -130,7 +132,7 @@ const Dashboard = () => {
     recentTasks: [],
     recentActivities: [],
   });
-
+  const [showNewYearPopup, setShowNewYearPopup] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -174,6 +176,41 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
+      {/* NEW YEAR 2027 POPUP */}
+      {showNewYearPopup && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm sm:p-6"
+          onClick={() => setShowNewYearPopup(false)}
+        >
+          <div
+            className="relative w-fit max-w-[95vw] overflow-hidden rounded-xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* CLOSE BUTTON */}
+            <button
+              type="button"
+              onClick={() => setShowNewYearPopup(false)}
+              aria-label="Close New Year greeting"
+              className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-xl font-bold text-gray-800 shadow-md transition hover:bg-gray-100"
+            >
+              &times;
+            </button>
+
+            {/* RESPONSIVE NEW YEAR POSTER */}
+            <picture className="block">
+              {/* Mobile: Portrait */}
+              <source media="(max-width: 639px)" srcSet={post} />
+
+              {/* Tablet and Desktop: Landscape */}
+              <img
+                src={postDesk}
+                alt="ACE Global Industrial Solutions - Happy New Year 2027"
+                className="block h-auto max-h-[85vh] w-auto max-w-[95vw] object-contain"
+              />
+            </picture>
+          </div>
+        </div>
+      )}
       {/* PAGE HEADING */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
